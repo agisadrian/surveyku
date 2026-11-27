@@ -11,7 +11,7 @@
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776ab.svg">
   <img alt="Django 5.1" src="https://img.shields.io/badge/Django-5.1-092e20.svg">
   <img alt="React 18" src="https://img.shields.io/badge/React-18-149eca.svg">
-  <a href="https://github.com/mohitbadwal/opensurvey/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/mohitbadwal/opensurvey?style=social"></a>
+  <a href="https://github.com/agisadrian/surveyku/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/agisadrian/surveyku?style=social"></a>
 </p>
 
 <p align="center">
@@ -29,7 +29,7 @@ Django and React. Create surveys with a visual builder, share them as links (or 
 site/app), branch with conditional logic, collect and analyze responses, and manage contacts,
 segments, teams, and roles — all from a single, fully-owned, open-source codebase.
 
-It’s a self-hosted alternative to proprietary survey SaaS: features that are usually paywalled
+It's a self-hosted alternative to proprietary survey SaaS: features that are usually paywalled
 (Teams & RBAC, Contacts/Segments, webhooks, API keys, white-label) are first-class here.
 
 > 📊 See how it stacks up: [Surveyku vs Typeform vs Formbricks](docs/comparison.md).
@@ -42,36 +42,105 @@ It’s a self-hosted alternative to proprietary survey SaaS: features that are u
     <td width="50%"><img src="docs/screenshots/results.png" alt="Results & analytics"><br><sub><b>Results & analytics</b> — completion funnel, drop-off, and response trends.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/builder.png" alt="Survey builder"><br><sub><b>Survey builder</b> — 15+ question types, settings, and a live preview.</sub></td>
+    <td width="50%"><img src="docs/screenshots/builder.png" alt="Survey builder"><br><sub><b>Survey builder</b> — 16 question types, settings, and a live preview.</sub></td>
     <td width="50%"><img src="docs/screenshots/runtime.png" alt="Public survey runtime"><br><sub><b>Public survey</b> — what respondents see (shareable link or embed).</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/contacts.png" alt="Contacts & segments"><br><sub><b>Contacts & segments</b> — typed attributes, dynamic segments, PII masking.</sub></td>
-    <td width="50%"><img src="docs/screenshots/surveys.png" alt="Surveys list"><br><sub><b>Surveys</b> — manage forms, track responses, and filter by status.</sub></td>
+    <td width="50%"><img src="docs/screenshots/surveys.png" alt="Surveys list"><br><sub><b>Surveys</b> — manage forms, track responses, filter by status.</sub></td>
   </tr>
 </table>
 
-> Screenshots/GIF can be regenerated against any running instance with the scripts in
-> [`scripts/`](scripts/) (`npm run capture` and `npm run gif`).
+> Screenshots/GIFs can be regenerated against any running instance with the scripts in
+> [`scripts/`](scripts/) (`npm run capture` and `npm run gif`). If you change the theme, regenerate them.
 
 ## Features
 
-- **Survey builder** — visual editor with 15+ question types (text, single/multi-select, rating,
-  NPS, picture choice, matrix, ranking, date, contact info, …), a live preview, welcome cards,
-  custom ending screens, and per-question **conditional logic** with a visual flow map.
-- **Styling & theming** — brand color, backgrounds, logo, card layout; per-survey or workspace-wide.
-- **Public runtime** — share a survey as a link, embed it via `<iframe>`, or render it in-product
-  via the embeddable **JavaScript widget** (website & app surveys with action/event triggers).
-- **Responses & analytics** — response table, per-response detail, completion funnel, drop-off,
-  NPS/rating summaries, responses-over-time, CSV/JSON export, tags & filters.
-- **Contacts & segments** — typed contact attributes, dedup, PII masking, and dynamic segments
-  with a live-preview filter builder.
+### Survey builder
+
+- **16 question types** — open text, single select, multi select, picture choice, rating, NPS, CTA,
+  consent, date, file upload\*, matrix, ranking, number, contact info, address, schedule meeting —
+  plus **hidden fields** captured from URL query parameters.
+- **Live preview**, welcome card, and custom **ending screens** (end screen or redirect).
+- **Pages** and **blocks** — group questions into pages, and randomize question order inside a block.
+- **Recall / piping** — reuse earlier answers, hidden fields, and variables in question text.
+- **Multi-language authoring** with a per-survey default language.
+- **Styling & theming** — brand color, backgrounds, logo, card layout; per survey or workspace-wide.
+- **Templates gallery** — 23 ready-made surveys (NPS, CSAT, CES, product-market fit, churn, eNPS,
+  lead qualification, event feedback, and more).
+
+### Conditional logic
+
+Logic lives on each question and is edited in the builder's **Logic** tab — visually (rule cards
+plus a **flow map**) or as **plain text**, one rule per line:
+
+```text
+Q2 = C1 => Hide Q4, Hide Q5
+Q1 = C1 AND Q3 >= 4 => Jump Q8
+Q5 answered => End
+```
+
+- **Conditions** — comparisons, `in`, `contains`, `includes all/any/only`, `before/after`,
+  `answered/skipped`, etc., joined with `AND` / `OR`.
+- **Actions** — `Jump`, `Hide`/`Skip`, **`Show`** (a question stays hidden until its condition is
+  met), `Require`, `End`, and `calculate` (change a **variable**).
+- **Variables** — number or text values you update as the respondent progresses, readable in recall
+  and in conditions.
+- **Back up and restore** a survey's logic from inside the builder.
+- The same logic engine runs in the browser (TypeScript) and on the server (Python), kept in
+  lock-step by a shared fixture corpus.
+
+### Share & collect
+
+- **Link, QR code, `<iframe>` embed, social share links**, and **email**.
+- **Personal links** — mint a unique link per contact (download as CSV), optionally single-use.
+- **Website & app surveys** — an embeddable **JavaScript widget** triggered by your own events,
+  with display limits, display percentage, and a workspace-wide recontact cooldown.
+- **Response quotas** and **auto-close** (by date or by response cap).
+- **Follow-up emails** sent when a response matches a condition.
+
+### Responses & analytics
+
+- Response **table** and per-response **detail**, with **tags** and **filters**.
+- **Export** to CSV or JSON (PII-masked).
+- Results page with completion funnel, drop-off, NPS/rating summaries, and responses over time.
+
+### Survey lifecycle
+
+- Draft → Published → Paused → Closed.
+- **Archive** a survey to hide it and stop collecting (data is kept), **restore** it later, or
+  **permanently delete** it from the archive — with a typed-name confirmation when it has responses.
+
+### Contacts & segments
+
+- Typed contact attributes, **CSV import** with de-duplication, and **PII masking**.
+- **Dynamic segments** with a live-preview filter builder.
+
+### Teams, security & platform
+
 - **Teams & RBAC** — organizations with owner/admin/member roles plus workspace-level teams with
   read/write/manage access; default-deny enforcement throughout.
 - **Multi-tenancy** — schema-per-organization isolation via `django-tenants`, path-based routing
   (`/<org-slug>/…`).
-- **Platform** — webhooks (signed), API keys, audit log, Slack integration, response quotas,
-  follow-up emails, a survey templates gallery, and multi-language authoring.
+- **Webhooks** (signed; `survey.published`, `survey.closed`, `response.created`,
+  `response.finished`), **API keys**, **audit log**, **Slack** integration, and global search.
+- Rate-limited public endpoints.
+
+\* See [Known limitations](#known-limitations).
+
+## Known limitations
+
+Surveyku is young. Things that are **not finished yet**:
+
+- **File upload question** — the field renders, but the upload endpoint isn't wired up, so no file is
+  stored and a _required_ file-upload question can't be completed. Avoid it for now.
+- **Integrations** — Google Sheets, Airtable and Notion appear as read-only cards (no connect button).
+  Zapier, Make and n8n already work through the generic **Webhooks** integration.
+- **Dashboard language** — the admin UI is English only (survey content can be multi-language).
+- **Segment filter on the responses API** isn't implemented yet.
+- **Production hardening** — the bundled Docker image runs Django's development server and there's no
+  dedicated production settings module yet; see [Production notes](#production-notes).
+- **Uploaded media** (e.g. profile avatars) is stored on the container's local disk.
 
 ## Tech stack
 
@@ -88,12 +157,20 @@ It’s a self-hosted alternative to proprietary survey SaaS: features that are u
 
 ## Quick start
 
-Two ways to run it — pick one.
+Get the code first:
+
+```bash
+git clone https://github.com/agisadrian/surveyku.git
+cd surveyku
+```
+
+Then pick one way to run it.
 
 ### Option A — Everything with Docker (fastest)
 
-Requires only **Docker**. One command builds the app (including the React bundles), starts
-PostgreSQL + Redis, runs migrations, creates a `demo` organization, and serves the app:
+Requires only **Docker**. One command builds the app (including the React bundles and CSS), starts
+PostgreSQL + Redis, applies the shared **and** per-organization migrations, creates a `demo`
+organization, and serves the app:
 
 ```bash
 docker compose --profile app up --build
@@ -101,11 +178,12 @@ docker compose --profile app up --build
 
 When you see `Starting Surveyku`, open **http://127.0.0.1:8000**. Create an account at
 **/auth/signup** — since dev uses the console email backend, the verification link is printed in
-the `web` container’s logs (`docker compose logs -f web`); open it to verify, then log in.
+the `web` container's logs (`docker compose logs -f web`); open it to verify, then log in.
 
-Stop with `docker compose --profile app down` (add `-v` to also wipe the database volume).
+Stop with `docker compose --profile app down` (add `-v` to also wipe the database volume — this
+**deletes your data**).
 
-> This image runs Django’s dev server for a zero-config quickstart. For production, see
+> This image runs Django's dev server for a zero-config quickstart. For production, see
 > [Production notes](#production-notes).
 
 ### Option B — Run manually (recommended for development)
@@ -147,6 +225,13 @@ python manage.py create_demo_tenant            # creates a "demo" organization +
 
 `create_demo_tenant` accepts `--slug` / `--name` (e.g. `--slug acme --name "Acme Inc"`).
 
+After you pull an update that adds migrations, apply them to **every organization's schema** too:
+
+```bash
+python manage.py migrate_schemas --shared
+python manage.py migrate_schemas --tenant
+```
+
 #### 5. Build the frontend (React islands)
 
 ```bash
@@ -174,7 +259,7 @@ Now:
 
 #### 7. (Optional) Background worker
 
-The dev settings run Celery tasks **synchronously** (`CELERY_TASK_ALWAYS_EAGER=True`), so you don’t
+The dev settings run Celery tasks **synchronously** (`CELERY_TASK_ALWAYS_EAGER=True`), so you don't
 need a worker for local use. To run tasks for real (e.g. follow-up emails):
 
 ```bash
@@ -189,35 +274,35 @@ Settings are read from environment variables (and an optional `.env` file) via `
 `config/settings/`. A starter `.env.example` is checked in — copy it to `.env`. The app boots with
 safe defaults even if a variable is unset.
 
-| Variable | Default | Description |
-|---|---|---|
-| `DJANGO_SETTINGS_MODULE` | `config.settings.dev` | Settings module. Use `config.settings.dev` for local dev. |
-| `SECRET_KEY` | `dev-insecure-change-me` | Django secret key. **Set a real one in production.** |
-| `DEBUG` | `False` (dev settings default `True`) | Debug mode. Keep `False` in production. |
-| `ALLOWED_HOSTS` | empty (dev: `localhost,127.0.0.1,.localhost`) | Comma-separated allowed hosts. Required in production. |
-| `BASE_DOMAIN` | `localhost` | Base host that organizations are served under. |
-| `DATABASE_URL` | `postgres://opensurvey:opensurvey@localhost:5432/opensurvey` | PostgreSQL connection (required; no SQLite). |
-| `CELERY_BROKER_URL` | `redis://localhost:6379/1` | Redis broker for Celery. |
-| `CELERY_RESULT_BACKEND` | `redis://localhost:6379/2` | Celery result backend. |
-| `CELERY_TASK_ALWAYS_EAGER` | `True` (dev) | Run tasks synchronously (no worker needed) — set `False` in production. |
-| `PUBLIC_BASE_URL` | dev: `http://127.0.0.1:8011` | Absolute base URL used in outgoing email links. Set to your real URL. |
-| `MEDIA_URL` / `MEDIA_ROOT` | `/media/` · `<repo>/media` | Where uploaded media (e.g. profile avatars) is served/stored. |
-| `DJANGO_VITE_DEV_MODE` | `False` | `True` proxies to the Vite dev server (HMR); `False` uses the built manifest. |
+| Variable                   | Default                                                      | Description                                                                   |
+| -------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `DJANGO_SETTINGS_MODULE`   | `config.settings.dev`                                        | Settings module. Use `config.settings.dev` for local dev.                     |
+| `SECRET_KEY`               | `dev-insecure-change-me`                                     | Django secret key. **Set a real one in production.**                          |
+| `DEBUG`                    | `False` (dev settings default `True`)                        | Debug mode. Keep `False` in production.                                       |
+| `ALLOWED_HOSTS`            | empty (dev: `localhost,127.0.0.1,.localhost`)                | Comma-separated allowed hosts. Required in production.                        |
+| `BASE_DOMAIN`              | `localhost`                                                  | Base host that organizations are served under.                                |
+| `DATABASE_URL`             | `postgres://opensurvey:opensurvey@localhost:5432/opensurvey` | PostgreSQL connection (required; no SQLite).                                  |
+| `CELERY_BROKER_URL`        | `redis://localhost:6379/1`                                   | Redis broker for Celery.                                                      |
+| `CELERY_RESULT_BACKEND`    | `redis://localhost:6379/2`                                   | Celery result backend.                                                        |
+| `CELERY_TASK_ALWAYS_EAGER` | `True` (dev)                                                 | Run tasks synchronously (no worker needed) — set `False` in production.       |
+| `PUBLIC_BASE_URL`          | dev: `http://127.0.0.1:8011`                                 | Absolute base URL used in outgoing email links. Set to your real URL.         |
+| `MEDIA_URL` / `MEDIA_ROOT` | `/media/` · `<repo>/media`                                   | Where uploaded media (e.g. profile avatars) is served/stored.                 |
+| `DJANGO_VITE_DEV_MODE`     | `False`                                                      | `True` proxies to the Vite dev server (HMR); `False` uses the built manifest. |
 
 ### Email (SMTP)
 
 Email is **provider-agnostic** and read from the environment. With no SMTP configured, Surveyku
-uses Django’s **console backend** (emails print to stdout — perfect for local dev, zero setup).
+uses Django's **console backend** (emails print to stdout — perfect for local dev, zero setup).
 
-| Variable | Default | Description |
-|---|---|---|
-| `EMAIL_HOST` | empty → console backend | SMTP host. Set this to enable real sending. |
-| `EMAIL_PORT` | `587` | SMTP port. |
-| `EMAIL_HOST_USER` | empty | SMTP username. |
-| `EMAIL_HOST_PASSWORD` | empty | SMTP password. |
-| `EMAIL_USE_TLS` / `EMAIL_USE_SSL` | `True` / `False` | TLS / SSL. |
-| `DEFAULT_FROM_EMAIL` | `no-reply@example.com` | Default “from” address. |
-| `POSTMARK_SERVER_TOKEN` | empty | Optional convenience: pre-fills Postmark’s SMTP host/credentials. |
+| Variable                          | Default                 | Description                                                       |
+| --------------------------------- | ----------------------- | ----------------------------------------------------------------- |
+| `EMAIL_HOST`                      | empty → console backend | SMTP host. Set this to enable real sending.                       |
+| `EMAIL_PORT`                      | `587`                   | SMTP port.                                                        |
+| `EMAIL_HOST_USER`                 | empty                   | SMTP username.                                                    |
+| `EMAIL_HOST_PASSWORD`             | empty                   | SMTP password.                                                    |
+| `EMAIL_USE_TLS` / `EMAIL_USE_SSL` | `True` / `False`        | TLS / SSL.                                                        |
+| `DEFAULT_FROM_EMAIL`              | `no-reply@example.com`  | Default "from" address.                                           |
+| `POSTMARK_SERVER_TOKEN`           | empty                   | Optional convenience: pre-fills Postmark's SMTP host/credentials. |
 
 > Note: the checked-in `.env.example` predates the SMTP variables above — add them to your `.env`
 > if you need real email. Any standard SMTP provider works; Postmark is not required.
@@ -229,10 +314,12 @@ uses Django’s **console backend** (emails print to stdout — perfect for loca
 ```bash
 docker compose up -d                 # PostgreSQL must be running (tests use real schemas)
 source .venv/bin/activate
-python -m pytest                     # backend suite
+python -m pytest                     # backend suite (850+ tests)
 
 cd frontend && npm test              # frontend (vitest)
 ```
+
+End-to-end tests (Playwright) live in [`e2e/`](e2e/README.md).
 
 Lint: `ruff check .`
 
@@ -244,20 +331,24 @@ Each organization gets its own PostgreSQL schema (`django-tenants`). The tenant 
 **first URL path segment** against the organization slug — `/<org-slug>/...` — by a small custom
 middleware (`apps/common/middleware.py`). Shared data (users, organizations, memberships) lives in
 the `public` schema; everything else (surveys, responses, contacts, …) lives per-organization.
-Because Postgres forbids cross-schema foreign keys, tenant tables store the user’s UUID as a plain
+Because Postgres forbids cross-schema foreign keys, tenant tables store the user's UUID as a plain
 column and resolve it against the public schema in Python.
+
+Because survey data lives in the **tenant** schemas, a new migration must be applied to every
+organization (`migrate_schemas --tenant`) — the Docker entrypoint does this on every start.
 
 ## Project layout
 
 ```
 config/        Django project: settings (base/dev/ci), URL confs (public + tenant), Celery, WSGI/ASGI
 apps/          Django apps — accounts, organizations (public schema); workspaces, teams, surveys,
-               responses, contacts, segments, actions, integrations, webhooks, … (tenant schemas)
+               responses, contacts, segments, actions, integrations, webhooks, followups, audit, … (tenant schemas)
 frontend/      Vite + React islands (builder, runtime, widget) + the shared TS logic engine
 templates/     HTMX + Alpine + Tailwind server-rendered shell, auth pages, admin pages
 tests/         pytest suite (+ the shared TS/Python logic fixture corpus)
-contracts/     Frozen interface contracts (data model, OpenAPI, survey/logic JSON schema, RBAC)
-docker-compose.yml   PostgreSQL + Redis for local development
+e2e/           Playwright end-to-end tests
+contracts/     Frozen interface contracts (OpenAPI, survey/logic JSON schema)
+docker-compose.yml   PostgreSQL + Redis for local development (and the optional full app)
 ```
 
 ---
@@ -269,8 +360,10 @@ The defaults are tuned for local development. Before deploying:
 - Set a strong `SECRET_KEY`, `DEBUG=False`, and an explicit `ALLOWED_HOSTS`.
 - Configure real SMTP (`EMAIL_HOST`, …) and a correct `PUBLIC_BASE_URL`.
 - Run Celery with a real broker (`CELERY_TASK_ALWAYS_EAGER=False` + a worker process).
-- Serve behind a real WSGI server (e.g. gunicorn) and a reverse proxy; serve `MEDIA_ROOT` via your
-  web server or object storage rather than Django.
+- Don't use the bundled Docker entrypoint as-is: it starts Django's dev server. Serve behind a real
+  WSGI server (e.g. gunicorn) and a reverse proxy with HTTPS.
+- Serve `MEDIA_ROOT` via your web server or object storage rather than Django, and mount it on a
+  persistent volume so uploads survive container rebuilds.
 - Run `python manage.py collectstatic` and `python manage.py check --deploy`.
 
 ## License
