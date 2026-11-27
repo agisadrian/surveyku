@@ -1,0 +1,16 @@
+/* Source for static/css/app.css (built by tailwind/package.json "build" or the Docker `css` stage). */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Active-nav styles. Mirrors the <style type="text/tailwindcss"> block in templates/_layouts/app_shell.html
+   (that block only applies in the CDN fallback; with the compiled CSS these rules are used). */
+@layer components {
+  .nav-item.is-active {
+    @apply text-brand font-semibold;
+  }
+  .nav-item.is-active .nav-icon {
+    @apply text-brand;
+    font-variation-settings: 'FILL' 1, 'wght' 400;
+  }
+}

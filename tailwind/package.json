@@ -1,0 +1,12 @@
+{
+  "name": "surveyku-tailwind",
+  "private": true,
+  "description": "Builds the Tailwind v3 stylesheet that replaces the cdn.tailwindcss.com runtime. Output: ../frontend/dist/css/app.css (served as /static/css/app.css).",
+  "scripts": {
+    "build": "tailwindcss -c tailwind.config.cjs -i input.css -o ../frontend/dist/css/app.css --minify",
+    "watch": "tailwindcss -c tailwind.config.cjs -i input.css -o ../frontend/dist/css/app.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

@@ -1,0 +1,1237 @@
+[
+  {
+    "name": "show — target is hidden until its condition is true",
+    "description": "q1=no: q2 (show target) stays hidden, and q3 (shown only by hidden q2) too -> q4.",
+    "survey": {
+      "languages": [
+        {
+          "code": "en",
+          "label": "English",
+          "default": true
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "singleSelect",
+          "headline": {
+            "default": "q1"
+          },
+          "config": {
+            "choices": [
+              {
+                "id": "yes",
+                "label": {
+                  "default": "Yes"
+                }
+              },
+              {
+                "id": "no",
+                "label": {
+                  "default": "No"
+                }
+              }
+            ]
+          },
+          "logic": [
+            {
+              "id": "r1",
+              "condition": {
+                "leftQuestionId": "q1",
+                "operator": "equals",
+                "value": "yes"
+              },
+              "action": {
+                "type": "show",
+                "target": "q2"
+              }
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "openText",
+          "headline": {
+            "default": "q2"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": [
+            {
+              "id": "r2",
+              "condition": {
+                "leftQuestionId": "q2",
+                "operator": "equals",
+                "value": "x"
+              },
+              "action": {
+                "type": "show",
+                "target": "q3"
+              }
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "openText",
+          "headline": {
+            "default": "q3"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        },
+        {
+          "id": "q4",
+          "type": "openText",
+          "headline": {
+            "default": "q4"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        }
+      ],
+      "endings": [
+        {
+          "id": "end1",
+          "type": "endScreen",
+          "headline": {
+            "default": "Done"
+          }
+        }
+      ]
+    },
+    "answers": {
+      "q1": "no"
+    },
+    "currentQuestionId": "q1",
+    "expected_next": {
+      "type": "question",
+      "id": "q4"
+    }
+  },
+  {
+    "name": "show — condition true reveals the target right after its host",
+    "description": "q1=yes: show(q2) is active -> q2 is next.",
+    "survey": {
+      "languages": [
+        {
+          "code": "en",
+          "label": "English",
+          "default": true
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "singleSelect",
+          "headline": {
+            "default": "q1"
+          },
+          "config": {
+            "choices": [
+              {
+                "id": "yes",
+                "label": {
+                  "default": "Yes"
+                }
+              },
+              {
+                "id": "no",
+                "label": {
+                  "default": "No"
+                }
+              }
+            ]
+          },
+          "logic": [
+            {
+              "id": "r1",
+              "condition": {
+                "leftQuestionId": "q1",
+                "operator": "equals",
+                "value": "yes"
+              },
+              "action": {
+                "type": "show",
+                "target": "q2"
+              }
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "openText",
+          "headline": {
+            "default": "q2"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": [
+            {
+              "id": "r2",
+              "condition": {
+                "leftQuestionId": "q2",
+                "operator": "equals",
+                "value": "x"
+              },
+              "action": {
+                "type": "show",
+                "target": "q3"
+              }
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "openText",
+          "headline": {
+            "default": "q3"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        },
+        {
+          "id": "q4",
+          "type": "openText",
+          "headline": {
+            "default": "q4"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        }
+      ],
+      "endings": [
+        {
+          "id": "end1",
+          "type": "endScreen",
+          "headline": {
+            "default": "Done"
+          }
+        }
+      ]
+    },
+    "answers": {
+      "q1": "yes"
+    },
+    "currentQuestionId": "q1",
+    "expected_next": {
+      "type": "question",
+      "id": "q2"
+    }
+  },
+  {
+    "name": "show — a chain reveals deeper questions",
+    "description": "q1=yes reveals q2; q2='x' reveals q3.",
+    "survey": {
+      "languages": [
+        {
+          "code": "en",
+          "label": "English",
+          "default": true
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "singleSelect",
+          "headline": {
+            "default": "q1"
+          },
+          "config": {
+            "choices": [
+              {
+                "id": "yes",
+                "label": {
+                  "default": "Yes"
+                }
+              },
+              {
+                "id": "no",
+                "label": {
+                  "default": "No"
+                }
+              }
+            ]
+          },
+          "logic": [
+            {
+              "id": "r1",
+              "condition": {
+                "leftQuestionId": "q1",
+                "operator": "equals",
+                "value": "yes"
+              },
+              "action": {
+                "type": "show",
+                "target": "q2"
+              }
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "openText",
+          "headline": {
+            "default": "q2"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": [
+            {
+              "id": "r2",
+              "condition": {
+                "leftQuestionId": "q2",
+                "operator": "equals",
+                "value": "x"
+              },
+              "action": {
+                "type": "show",
+                "target": "q3"
+              }
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "openText",
+          "headline": {
+            "default": "q3"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        },
+        {
+          "id": "q4",
+          "type": "openText",
+          "headline": {
+            "default": "q4"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        }
+      ],
+      "endings": [
+        {
+          "id": "end1",
+          "type": "endScreen",
+          "headline": {
+            "default": "Done"
+          }
+        }
+      ]
+    },
+    "answers": {
+      "q1": "yes",
+      "q2": "x"
+    },
+    "currentQuestionId": "q2",
+    "expected_next": {
+      "type": "question",
+      "id": "q3"
+    }
+  },
+  {
+    "name": "show — chain stops when the deeper condition is false",
+    "description": "q2='y' -> show(q3) inactive -> q4.",
+    "survey": {
+      "languages": [
+        {
+          "code": "en",
+          "label": "English",
+          "default": true
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "singleSelect",
+          "headline": {
+            "default": "q1"
+          },
+          "config": {
+            "choices": [
+              {
+                "id": "yes",
+                "label": {
+                  "default": "Yes"
+                }
+              },
+              {
+                "id": "no",
+                "label": {
+                  "default": "No"
+                }
+              }
+            ]
+          },
+          "logic": [
+            {
+              "id": "r1",
+              "condition": {
+                "leftQuestionId": "q1",
+                "operator": "equals",
+                "value": "yes"
+              },
+              "action": {
+                "type": "show",
+                "target": "q2"
+              }
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "openText",
+          "headline": {
+            "default": "q2"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": [
+            {
+              "id": "r2",
+              "condition": {
+                "leftQuestionId": "q2",
+                "operator": "equals",
+                "value": "x"
+              },
+              "action": {
+                "type": "show",
+                "target": "q3"
+              }
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "openText",
+          "headline": {
+            "default": "q3"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        },
+        {
+          "id": "q4",
+          "type": "openText",
+          "headline": {
+            "default": "q4"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        }
+      ],
+      "endings": [
+        {
+          "id": "end1",
+          "type": "endScreen",
+          "headline": {
+            "default": "Done"
+          }
+        }
+      ]
+    },
+    "answers": {
+      "q1": "yes",
+      "q2": "y"
+    },
+    "currentQuestionId": "q2",
+    "expected_next": {
+      "type": "question",
+      "id": "q4"
+    }
+  },
+  {
+    "name": "show — a stale answer on a HIDDEN host does not open deeper questions",
+    "description": "q1 flipped to 'no' after q2='x' was typed: q2 is hidden again, so its show(q3) rule is ignored -> q4.",
+    "survey": {
+      "languages": [
+        {
+          "code": "en",
+          "label": "English",
+          "default": true
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "singleSelect",
+          "headline": {
+            "default": "q1"
+          },
+          "config": {
+            "choices": [
+              {
+                "id": "yes",
+                "label": {
+                  "default": "Yes"
+                }
+              },
+              {
+                "id": "no",
+                "label": {
+                  "default": "No"
+                }
+              }
+            ]
+          },
+          "logic": [
+            {
+              "id": "r1",
+              "condition": {
+                "leftQuestionId": "q1",
+                "operator": "equals",
+                "value": "yes"
+              },
+              "action": {
+                "type": "show",
+                "target": "q2"
+              }
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "openText",
+          "headline": {
+            "default": "q2"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": [
+            {
+              "id": "r2",
+              "condition": {
+                "leftQuestionId": "q2",
+                "operator": "equals",
+                "value": "x"
+              },
+              "action": {
+                "type": "show",
+                "target": "q3"
+              }
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "openText",
+          "headline": {
+            "default": "q3"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        },
+        {
+          "id": "q4",
+          "type": "openText",
+          "headline": {
+            "default": "q4"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        }
+      ],
+      "endings": [
+        {
+          "id": "end1",
+          "type": "endScreen",
+          "headline": {
+            "default": "Done"
+          }
+        }
+      ]
+    },
+    "answers": {
+      "q1": "no",
+      "q2": "x"
+    },
+    "currentQuestionId": "q1",
+    "expected_next": {
+      "type": "question",
+      "id": "q4"
+    }
+  },
+  {
+    "name": "show — start of survey skips show targets",
+    "description": "With nothing answered, q1 is first (q2/q3 hidden by default).",
+    "survey": {
+      "languages": [
+        {
+          "code": "en",
+          "label": "English",
+          "default": true
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "singleSelect",
+          "headline": {
+            "default": "q1"
+          },
+          "config": {
+            "choices": [
+              {
+                "id": "yes",
+                "label": {
+                  "default": "Yes"
+                }
+              },
+              {
+                "id": "no",
+                "label": {
+                  "default": "No"
+                }
+              }
+            ]
+          },
+          "logic": [
+            {
+              "id": "r1",
+              "condition": {
+                "leftQuestionId": "q1",
+                "operator": "equals",
+                "value": "yes"
+              },
+              "action": {
+                "type": "show",
+                "target": "q2"
+              }
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "openText",
+          "headline": {
+            "default": "q2"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": [
+            {
+              "id": "r2",
+              "condition": {
+                "leftQuestionId": "q2",
+                "operator": "equals",
+                "value": "x"
+              },
+              "action": {
+                "type": "show",
+                "target": "q3"
+              }
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "openText",
+          "headline": {
+            "default": "q3"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        },
+        {
+          "id": "q4",
+          "type": "openText",
+          "headline": {
+            "default": "q4"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        }
+      ],
+      "endings": [
+        {
+          "id": "end1",
+          "type": "endScreen",
+          "headline": {
+            "default": "Done"
+          }
+        }
+      ]
+    },
+    "answers": {},
+    "currentQuestionId": null,
+    "expected_next": {
+      "type": "question",
+      "id": "q1"
+    }
+  },
+  {
+    "name": "show + skip on the same target — skip wins",
+    "description": "Both rules are true; q2 stays hidden -> q3.",
+    "survey": {
+      "languages": [
+        {
+          "code": "en",
+          "label": "English",
+          "default": true
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "singleSelect",
+          "headline": {
+            "default": "q1"
+          },
+          "config": {
+            "choices": [
+              {
+                "id": "yes",
+                "label": {
+                  "default": "Yes"
+                }
+              },
+              {
+                "id": "no",
+                "label": {
+                  "default": "No"
+                }
+              }
+            ]
+          },
+          "logic": [
+            {
+              "id": "r1",
+              "condition": {
+                "leftQuestionId": "q1",
+                "operator": "equals",
+                "value": "yes"
+              },
+              "action": {
+                "type": "show",
+                "target": "q2"
+              }
+            },
+            {
+              "id": "r2",
+              "condition": {
+                "leftQuestionId": "q1",
+                "operator": "equals",
+                "value": "yes"
+              },
+              "action": {
+                "type": "skip",
+                "target": "q2"
+              }
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "openText",
+          "headline": {
+            "default": "q2"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        },
+        {
+          "id": "q3",
+          "type": "openText",
+          "headline": {
+            "default": "q3"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        }
+      ],
+      "endings": [
+        {
+          "id": "end1",
+          "type": "endScreen",
+          "headline": {
+            "default": "Done"
+          }
+        }
+      ]
+    },
+    "answers": {
+      "q1": "yes"
+    },
+    "currentQuestionId": "q1",
+    "expected_next": {
+      "type": "question",
+      "id": "q3"
+    }
+  },
+  {
+    "name": "show — an explicit jumpTo target is still authoritative",
+    "description": "q3 is a (currently inactive) show target, but jumpTo(q3) is explicit -> q3.",
+    "survey": {
+      "languages": [
+        {
+          "code": "en",
+          "label": "English",
+          "default": true
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "singleSelect",
+          "headline": {
+            "default": "q1"
+          },
+          "config": {
+            "choices": [
+              {
+                "id": "yes",
+                "label": {
+                  "default": "Yes"
+                }
+              },
+              {
+                "id": "no",
+                "label": {
+                  "default": "No"
+                }
+              }
+            ]
+          },
+          "logic": [
+            {
+              "id": "r1",
+              "condition": {
+                "leftQuestionId": "q1",
+                "operator": "equals",
+                "value": "yes"
+              },
+              "action": {
+                "type": "jumpTo",
+                "target": "q3"
+              }
+            },
+            {
+              "id": "r2",
+              "condition": {
+                "leftQuestionId": "q1",
+                "operator": "equals",
+                "value": "no"
+              },
+              "action": {
+                "type": "show",
+                "target": "q3"
+              }
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "openText",
+          "headline": {
+            "default": "q2"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        },
+        {
+          "id": "q3",
+          "type": "openText",
+          "headline": {
+            "default": "q3"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        }
+      ],
+      "endings": [
+        {
+          "id": "end1",
+          "type": "endScreen",
+          "headline": {
+            "default": "Done"
+          }
+        }
+      ]
+    },
+    "answers": {
+      "q1": "yes"
+    },
+    "currentQuestionId": "q1",
+    "expected_next": {
+      "type": "question",
+      "id": "q3"
+    }
+  },
+  {
+    "name": "show — normal questions keep their place in linear flow",
+    "description": "q1=no: jumpTo does not match and show(q3) is active; linear flow reaches q2 (a normal question) first.",
+    "survey": {
+      "languages": [
+        {
+          "code": "en",
+          "label": "English",
+          "default": true
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "singleSelect",
+          "headline": {
+            "default": "q1"
+          },
+          "config": {
+            "choices": [
+              {
+                "id": "yes",
+                "label": {
+                  "default": "Yes"
+                }
+              },
+              {
+                "id": "no",
+                "label": {
+                  "default": "No"
+                }
+              }
+            ]
+          },
+          "logic": [
+            {
+              "id": "r1",
+              "condition": {
+                "leftQuestionId": "q1",
+                "operator": "equals",
+                "value": "yes"
+              },
+              "action": {
+                "type": "jumpTo",
+                "target": "q3"
+              }
+            },
+            {
+              "id": "r2",
+              "condition": {
+                "leftQuestionId": "q1",
+                "operator": "equals",
+                "value": "no"
+              },
+              "action": {
+                "type": "show",
+                "target": "q3"
+              }
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "openText",
+          "headline": {
+            "default": "q2"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        },
+        {
+          "id": "q3",
+          "type": "openText",
+          "headline": {
+            "default": "q3"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        }
+      ],
+      "endings": [
+        {
+          "id": "end1",
+          "type": "endScreen",
+          "headline": {
+            "default": "Done"
+          }
+        }
+      ]
+    },
+    "answers": {
+      "q1": "no"
+    },
+    "currentQuestionId": "q1",
+    "expected_next": {
+      "type": "question",
+      "id": "q2"
+    }
+  },
+  {
+    "name": "validate — show forward target is valid",
+    "description": "show(q2) hosted on q1 is fine.",
+    "survey": {
+      "languages": [
+        {
+          "code": "en",
+          "label": "English",
+          "default": true
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "singleSelect",
+          "headline": {
+            "default": "q1"
+          },
+          "config": {
+            "choices": [
+              {
+                "id": "yes",
+                "label": {
+                  "default": "Yes"
+                }
+              },
+              {
+                "id": "no",
+                "label": {
+                  "default": "No"
+                }
+              }
+            ]
+          },
+          "logic": [
+            {
+              "id": "r1",
+              "condition": {
+                "leftQuestionId": "q1",
+                "operator": "equals",
+                "value": "yes"
+              },
+              "action": {
+                "type": "show",
+                "target": [
+                  "q2",
+                  "q3"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "openText",
+          "headline": {
+            "default": "q2"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        },
+        {
+          "id": "q3",
+          "type": "openText",
+          "headline": {
+            "default": "q3"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        }
+      ],
+      "endings": [
+        {
+          "id": "end1",
+          "type": "endScreen",
+          "headline": {
+            "default": "Done"
+          }
+        }
+      ]
+    },
+    "expectValid": true
+  },
+  {
+    "name": "validate — show to an earlier question is rejected (backward_jump)",
+    "description": "q2 reveals q1 (lower index).",
+    "survey": {
+      "languages": [
+        {
+          "code": "en",
+          "label": "English",
+          "default": true
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "openText",
+          "headline": {
+            "default": "q1"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        },
+        {
+          "id": "q2",
+          "type": "singleSelect",
+          "headline": {
+            "default": "q2"
+          },
+          "config": {
+            "choices": [
+              {
+                "id": "yes",
+                "label": {
+                  "default": "Yes"
+                }
+              },
+              {
+                "id": "no",
+                "label": {
+                  "default": "No"
+                }
+              }
+            ]
+          },
+          "logic": [
+            {
+              "id": "r1",
+              "condition": {
+                "leftQuestionId": "q2",
+                "operator": "equals",
+                "value": "yes"
+              },
+              "action": {
+                "type": "show",
+                "target": "q1"
+              }
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "id": "end1",
+          "type": "endScreen",
+          "headline": {
+            "default": "Done"
+          }
+        }
+      ]
+    },
+    "expectValid": false,
+    "expectedErrorCode": "backward_jump"
+  },
+  {
+    "name": "validate — show to an unknown question is rejected (unknown_target)",
+    "description": "show(zzz) -> unknown_target.",
+    "survey": {
+      "languages": [
+        {
+          "code": "en",
+          "label": "English",
+          "default": true
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "singleSelect",
+          "headline": {
+            "default": "q1"
+          },
+          "config": {
+            "choices": [
+              {
+                "id": "yes",
+                "label": {
+                  "default": "Yes"
+                }
+              },
+              {
+                "id": "no",
+                "label": {
+                  "default": "No"
+                }
+              }
+            ]
+          },
+          "logic": [
+            {
+              "id": "r1",
+              "condition": {
+                "leftQuestionId": "q1",
+                "operator": "equals",
+                "value": "yes"
+              },
+              "action": {
+                "type": "show",
+                "target": "zzz"
+              }
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "openText",
+          "headline": {
+            "default": "q2"
+          },
+          "config": {
+            "inputType": "short"
+          },
+          "logic": []
+        }
+      ],
+      "endings": [
+        {
+          "id": "end1",
+          "type": "endScreen",
+          "headline": {
+            "default": "Done"
+          }
+        }
+      ]
+    },
+    "expectValid": false,
+    "expectedErrorCode": "unknown_target"
+  }
+]

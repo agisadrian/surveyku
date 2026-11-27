@@ -1,0 +1,393 @@
+{% extends "base.html" %}
+{% load orgs %}
+{% comment %}
+  Surveyku AUTHENTICATED admin shell — the app chrome behind every signed-in admin page.
+  Layout: a floating "liquid glass" dock fixed at bottom-center (primary nav, 7 items, with a
+  sliding pill that follows hover/active, iOS style) and a top bar (logo + workspace switcher +
+  page-title slot + global search + "New survey" + user menu), with the page body rendered into
+  {% block content %}.
+
+  HOW TO USE (admin producers):
+    {% extends "_layouts/app_shell.html" %}
+    {% block nav_surveys %}is-active{% endblock %}   ← mark the ACTIVE sidebar item (see keys below)
+    {% block topbar_title %}Surveys{% endblock %}    ← left slot in the top bar
+    {% block content %} …page body… {% endblock %}
+
+  Active-state mechanism (deviation from the brief's literal "{% block nav_active %} … compared
+  per-item" wording): Django templates CANNOT capture one block's rendered text into a variable
+  for sibling {% if nav_active == 'surveys' %} comparison (verified empirically). The idiomatic,
+  zero-Python equivalent is a PER-ITEM block: the page overrides EXACTLY ONE of the seven nav
+  blocks with the sentinel `is-active`, and this layout branches on it to apply the active
+  styling (text-brand + filled brand icon + the glass pill slides under it). Keys:
+    nav_home  nav_surveys  nav_contacts  nav_segments  nav_results  nav_team  nav_settings
+  Set at most one. Omitting all = nothing highlighted (e.g. a detail page with no sidebar match).
+
+  Resilience: renders even when request.tenant / request.user context is thin — slug/name fall
+  back to safe defaults and links degrade to "#" rather than producing a broken "/None/..." URL.
+  Alpine drives the workspace-switcher dropdown, the user menu, and the dock's sliding pill.
+{% endcomment %}
+
+{% block head_extra %}
+  {% comment %}
+    Active-nav + dock styling. We use Tailwind Play CDN's `<style type="text/tailwindcss">`
+    so @apply resolves against the brand TOKENS from the config in base.html. The page marks one
+    nav item with the `is-active` sentinel (see the header docs); these rules paint the brand
+    text + filled icon. The glass effect itself is plain CSS (backdrop-filter, with the -webkit-
+    prefix for Safari); rgba() there is a translucency value, not a brand colour.
+  {% endcomment %}
+  <style type="text/tailwindcss">
+    @layer components {
+      .nav-item.is-active {
+        @apply text-brand font-semibold;
+      }
+      .nav-item.is-active .nav-icon {
+        @apply text-brand;
+        font-variation-settings: 'FILL' 1, 'wght' 400;
+      }
+    }
+  </style>
+  <style>
+    [x-cloak] { display: none !important; }
+
+    /* ---- Floating glass dock (bottom-center) ---- */
+    .glass-dock {
+      background: rgba(255, 255, 255, 0.55);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        0 10px 30px -8px rgba(28, 25, 23, 0.25),
+        0 2px 6px rgba(28, 25, 23, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    /* The sliding "selection" pill that sits behind the hovered / active item. */
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 2px 10px rgba(28, 25, 23, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      will-change: transform, width;
+    }
+    .glass-pill.is-animated {
+      transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1),
+                  width 420ms cubic-bezier(0.32, 0.72, 0, 1),
+                  opacity 200ms ease;
+    }
+    /* Browsers without backdrop-filter get a more opaque panel so text stays legible. */
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .glass-dock { background: rgba(255, 255, 255, 0.95); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .glass-pill.is-animated { transition: none; }
+    }
+  </style>
+{% endblock %}
+
+{% block body %}
+  {% comment %}
+    Tenant/user shortcuts with safe fallbacks so the shell never renders /None/ links or trips on
+    a thin context. The user's email is read only when authenticated (AnonymousUser has no
+    `email` attr); `uname` falls back name → email → "Account". The shell is always login-gated
+    in practice, but these guards keep it render-safe per the brief's resilience requirement.
+  {% endcomment %}
+  <script>
+    /* Sliding pill for the glass dock. Defined as a plain function BEFORE Alpine boots (Alpine is
+       `defer`), referenced via x-data="dockNav()". Pages are full reloads, so the previous pill
+       index is kept in sessionStorage: the pill starts where it was on the last page and then
+       glides to the new active item — the slide survives navigation. */
+    function dockNav() {
+      var KEY = 'dockPillIdx';
+      return {
+        x: 0, w: 0, visible: false, animated: false, items: [], activeIdx: -1,
+        init: function () {
+          var self = this;
+          this.items = Array.prototype.slice.call(this.$refs.track.querySelectorAll('.nav-item'));
+          this.activeIdx = this.items.findIndex(function (el) { return el.classList.contains('is-active'); });
+          var from = this.activeIdx;
+          try {
+            var saved = parseInt(sessionStorage.getItem(KEY), 10);
+            if (!isNaN(saved) && saved >= 0 && saved < this.items.length) from = saved;
+          } catch (e) {}
+          if (from < 0) return;                       /* no active item and nothing saved: no pill */
+          this.place(from);
+          this.visible = true;
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              self.animated = true;
+              self.place(self.activeIdx);
+            });
+          });
+          window.addEventListener('resize', function () {
+            var was = self.animated; self.animated = false;
+            self.place(self.activeIdx);
+            requestAnimationFrame(function () { self.animated = was; });
+          });
+          this.store(this.activeIdx);
+        },
+        place: function (idx) {
+          var el = this.items[idx];
+          if (!el) { this.visible = false; return; }
+          this.x = el.offsetLeft; this.w = el.offsetWidth; this.visible = true;
+        },
+        go: function (el) { this.animated = true; this.place(this.items.indexOf(el)); },
+        leave: function () { this.animated = true; this.place(this.activeIdx); },
+        pick: function (el) { this.store(this.items.indexOf(el)); },
+        store: function (idx) {
+          try { if (idx >= 0) sessionStorage.setItem(KEY, String(idx)); } catch (e) {}
+        }
+      };
+    }
+  </script>
+  {% with tslug=request.tenant.slug tname=request.tenant.name|default:"Workspace" %}
+  {% firstof request.user.name request.user.email "Account" as uname %}
+  <div class="flex min-h-screen flex-col">
+
+    {# ================================================================ #}
+    {#  TOP BAR (logo + workspace switcher | title | search + CTA + user) #}
+    {# ================================================================ #}
+    <header class="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-hairline bg-white/80 px-4 backdrop-blur-md sm:px-8">
+      <div class="flex min-w-0 items-center gap-3 sm:gap-4">
+        <a href="{% if tslug %}/{{ tslug }}/{% else %}/{% endif %}" class="shrink-0 font-display text-xl font-bold tracking-tight text-ink">
+          Survey<span class="text-secondary">ku</span>
+        </a>
+
+        {% comment %}Unified org + workspace switcher (drill-in). Default view = the routed org's
+          workspaces (pick one → POST /switch-workspace → the app scopes to it); "Switch" drills
+          into the org list (pick one → navigate to /<slug>/). A user can belong to many orgs, each
+          with many workspaces. Tags: org_workspaces + user_organizations + current_workspace_name
+          (apps/common/templatetags/orgs.py); the current workspace is session-backed
+          (apps/common/active_workspace.py).{% endcomment %}
+        {% user_organizations as my_orgs %}
+        {% org_workspaces as my_workspaces %}
+        {% current_workspace_name as cur_ws_name %}
+        <div class="relative min-w-0" x-data="{ open: false, view: 'workspaces' }">
+          <button
+            @click="open = !open; view = 'workspaces'"
+            class="group flex w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-hairline bg-white px-2.5 py-1.5 text-left transition-colors hover:bg-panel sm:w-56"
+          >
+            <span class="flex min-w-0 items-center gap-2">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-brand font-display text-xs font-bold text-white">
+                {{ tname|first|upper }}
+              </span>
+              <span class="flex min-w-0 flex-col">
+                <span class="truncate text-[11px] leading-tight text-muted">{{ tname }}</span>
+                <span class="truncate text-sm font-semibold leading-tight text-ink">{{ cur_ws_name|default:"Workspace" }}</span>
+              </span>
+            </span>
+            <span class="material-symbols-outlined text-sm text-muted transition-colors group-hover:text-ink">unfold_more</span>
+          </button>
+          <div
+            x-show="open"
+            x-cloak
+            x-transition.opacity
+            @click.outside="open = false"
+            @keydown.escape.window="open = false"
+            class="absolute left-0 z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-hairline bg-white p-1 shadow-lg"
+          >
+            {# ---- WORKSPACES view (default) ---- #}
+            <div x-show="view === 'workspaces'">
+              <div class="flex items-center justify-between gap-2 px-3 pb-1 pt-2">
+                <span class="flex min-w-0 items-center gap-1.5">
+                  <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-brand font-display text-[10px] font-bold text-white">{{ tname|first|upper }}</span>
+                  <span class="truncate text-xs font-semibold text-ink">{{ tname }}</span>
+                </span>
+                <button type="button" @click="view = 'orgs'" class="flex shrink-0 items-center gap-0.5 text-xs font-medium text-brand hover:text-brand-hover">
+                  Switch<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+                </button>
+              </div>
+              <p class="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted">Workspaces</p>
+              <div class="max-h-64 overflow-y-auto">
+                {% for w in my_workspaces %}
+                  <form method="post" action="/{{ tslug }}/switch-workspace/{{ w.id }}">
+                    {% csrf_token %}
+                    <button type="submit"
+                      class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors {% if w.is_current %}bg-brand/5{% else %}hover:bg-panel{% endif %}">
+                      <span class="material-symbols-outlined shrink-0 text-[18px] {% if w.is_current %}text-brand{% else %}text-muted{% endif %}">stacks</span>
+                      <span class="min-w-0 flex-1 truncate font-medium {% if w.is_current %}text-brand{% else %}text-ink{% endif %}">{{ w.name }}</span>
+                      <span class="shrink-0 rounded-full bg-panel px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted">{{ w.access }}</span>
+                      {% if w.is_current %}<span class="material-symbols-outlined shrink-0 text-[18px] text-brand">check</span>{% endif %}
+                    </button>
+                  </form>
+                {% empty %}
+                  <p class="px-3 py-2 text-xs text-muted">No workspaces yet.</p>
+                {% endfor %}
+              </div>
+              <div class="my-1 border-t border-hairline"></div>
+              <a href="{% if tslug %}/{{ tslug }}/workspaces/new{% else %}#{% endif %}" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted hover:bg-panel hover:text-ink">
+                <span class="material-symbols-outlined text-[18px]">add</span>New workspace
+              </a>
+              <a href="{% if tslug %}/{{ tslug }}/settings/workspace{% else %}#{% endif %}" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted hover:bg-panel hover:text-ink">
+                <span class="material-symbols-outlined text-[18px]">settings</span>Workspace settings
+              </a>
+            </div>
+            {# ---- ORGANIZATIONS view (after "Switch") ---- #}
+            <div x-show="view === 'orgs'" x-cloak>
+              <button type="button" @click="view = 'workspaces'" class="flex items-center gap-1 px-3 pb-1 pt-2 text-xs font-medium text-muted hover:text-ink">
+                <span class="material-symbols-outlined text-[16px]">chevron_left</span>Back
+              </button>
+              <p class="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted">Your organizations</p>
+              <div class="max-h-64 overflow-y-auto">
+                {% for o in my_orgs %}
+                  <a href="/{{ o.slug }}/"
+                     class="flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors {% if o.is_current %}bg-brand/5{% else %}hover:bg-panel{% endif %}">
+                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded font-display text-xs font-bold {% if o.is_current %}bg-brand text-white{% else %}bg-panel text-ink{% endif %}">{{ o.name|first|upper }}</span>
+                    <span class="min-w-0 flex-1 truncate font-medium {% if o.is_current %}text-brand{% else %}text-ink{% endif %}">{{ o.name }}</span>
+                    <span class="shrink-0 rounded-full bg-panel px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted">{{ o.role }}</span>
+                    {% if o.is_current %}<span class="material-symbols-outlined shrink-0 text-[18px] text-brand">check</span>{% endif %}
+                  </a>
+                {% endfor %}
+              </div>
+              <div class="my-1 border-t border-hairline"></div>
+              <a href="/auth/organizations/new" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted hover:bg-panel hover:text-ink">
+                <span class="material-symbols-outlined text-[18px]">add</span>Create organization
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="hidden truncate border-l border-hairline pl-4 font-display text-xl font-semibold text-ink lg:block">{% block topbar_title %}{% endblock %}</div>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-3 sm:gap-4">
+        {# Global search → /<slug>/search?q= (surveys + contacts) #}
+        <form method="get" action="{% if tslug %}/{{ tslug }}/search{% else %}#{% endif %}" class="relative hidden w-56 md:block lg:w-64">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted">search</span>
+          <input
+            type="text"
+            name="q"
+            placeholder="Search surveys, contacts…"
+            class="w-full rounded-full border border-transparent bg-panel py-1.5 pl-9 pr-4 text-sm placeholder-muted transition-all focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+          />
+        </form>
+
+        {# Primary action #}
+        <a
+          href="{% if tslug %}/{{ tslug }}/surveys?new=1{% else %}#{% endif %}"
+          class="flex items-center gap-2 rounded-lg bg-brand px-3 py-2 font-display text-sm font-medium tracking-wide text-white shadow-sm transition-colors hover:bg-brand-hover sm:px-4"
+        >
+          <span class="material-symbols-outlined text-[18px]">add</span>
+          <span class="hidden sm:inline">New survey</span>
+        </a>
+
+        {# User menu (avatar → account + logout), opens downward from the top bar #}
+        <div class="relative" x-data="{ open: false }">
+          <button @click="open = !open" class="group flex items-center rounded-full" aria-label="Account menu">
+            {% if request.user.avatar %}
+              <img src="{{ request.user.avatar.url }}" alt="" class="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-hairline" />
+            {% else %}
+              <span class="flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-brand font-display text-xs font-semibold text-white transition-colors group-hover:border-brand">
+                {{ uname|first|upper }}
+              </span>
+            {% endif %}
+          </button>
+          <div
+            x-show="open"
+            x-cloak
+            x-transition.opacity
+            @click.outside="open = false"
+            @keydown.escape.window="open = false"
+            class="absolute right-0 z-50 mt-2 w-64 rounded-xl border border-hairline bg-white p-1 shadow-lg"
+          >
+            <div class="border-b border-hairline px-3 pb-2 pt-2">
+              <span class="block truncate text-sm font-medium text-ink">{{ uname }}</span>
+              {% if request.user.email %}<span class="block truncate text-[11px] text-muted">{{ request.user.email }}</span>{% endif %}
+            </div>
+            <a href="{% if tslug %}/{{ tslug }}/account{% else %}#{% endif %}" class="mt-1 flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted hover:bg-panel hover:text-ink">
+              <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
+              Account settings
+            </a>
+            <form method="post" action="/auth/logout">
+              {% csrf_token %}
+              <button type="submit" class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-muted hover:bg-panel hover:text-ink">
+                <span class="material-symbols-outlined text-[18px]">logout</span>
+                Log out
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    {# Content region. pb-28 keeps the last content clear of the floating dock. #}
+    <main class="mx-auto w-full max-w-7xl flex-1 px-4 pb-28 pt-8 sm:px-8">
+      {% block content %}{% endblock %}
+    </main>
+
+    {# ================================================================ #}
+    {#  FLOATING GLASS DOCK — primary nav, fixed bottom-center           #}
+    {# ================================================================ #}
+    {% comment %}
+      Primary nav. A page marks the ACTIVE item by overriding its block with `is-active`
+      (e.g. {% block nav_surveys %}is-active{% endblock %}). That sentinel becomes a CSS class on
+      the <a>; dockNav() reads it to park the sliding glass pill under the active item and moves
+      the pill to whichever item is hovered/focused (returning on mouse-leave). Labels collapse to
+      icon-only below `sm` so all 7 items fit a phone; title/aria-label keep them accessible.
+    {% endcomment %}
+    <nav
+      x-data="dockNav()"
+      aria-label="Primary"
+      class="glass-dock fixed left-1/2 z-40 max-w-[calc(100vw-1rem)] -translate-x-1/2 rounded-full p-1.5"
+      style="bottom: max(1rem, env(safe-area-inset-bottom));"
+    >
+      <div x-ref="track" class="relative flex items-center" @mouseleave="leave()">
+        {# Sliding pill #}
+        <span
+          aria-hidden="true"
+          class="glass-pill pointer-events-none absolute inset-y-0 left-0 rounded-full"
+          :class="animated && 'is-animated'"
+          :style="`transform: translateX(${x}px); width: ${w}px; opacity: ${visible ? 1 : 0};`"
+        ></span>
+
+          <a href="{% if tslug %}/{{ tslug }}/{% else %}#{% endif %}"
+             title="Home" aria-label="Home"
+             x-ref="i" @mouseenter="go($el)" @focus="go($el)" @click="pick($el)"
+             class="nav-item {% block nav_home %}{% endblock %} group relative z-10 flex items-center gap-2 rounded-full px-3 py-2.5 text-muted transition-colors hover:text-ink sm:px-4">
+            <span class="material-symbols-outlined nav-icon">home</span>
+            <span class="hidden text-sm sm:inline">Home</span>
+          </a>
+          <a href="{% if tslug %}/{{ tslug }}/surveys{% else %}#{% endif %}"
+             title="Surveys" aria-label="Surveys"
+             x-ref="i" @mouseenter="go($el)" @focus="go($el)" @click="pick($el)"
+             class="nav-item {% block nav_surveys %}{% endblock %} group relative z-10 flex items-center gap-2 rounded-full px-3 py-2.5 text-muted transition-colors hover:text-ink sm:px-4">
+            <span class="material-symbols-outlined nav-icon">analytics</span>
+            <span class="hidden text-sm sm:inline">Surveys</span>
+          </a>
+          <a href="{% if tslug %}/{{ tslug }}/contacts{% else %}#{% endif %}"
+             title="Contacts" aria-label="Contacts"
+             x-ref="i" @mouseenter="go($el)" @focus="go($el)" @click="pick($el)"
+             class="nav-item {% block nav_contacts %}{% endblock %} group relative z-10 flex items-center gap-2 rounded-full px-3 py-2.5 text-muted transition-colors hover:text-ink sm:px-4">
+            <span class="material-symbols-outlined nav-icon">group</span>
+            <span class="hidden text-sm sm:inline">Contacts</span>
+          </a>
+          <a href="{% if tslug %}/{{ tslug }}/segments{% else %}#{% endif %}"
+             title="Segments" aria-label="Segments"
+             x-ref="i" @mouseenter="go($el)" @focus="go($el)" @click="pick($el)"
+             class="nav-item {% block nav_segments %}{% endblock %} group relative z-10 flex items-center gap-2 rounded-full px-3 py-2.5 text-muted transition-colors hover:text-ink sm:px-4">
+            <span class="material-symbols-outlined nav-icon">segment</span>
+            <span class="hidden text-sm sm:inline">Segments</span>
+          </a>
+          <a href="{% if tslug %}/{{ tslug }}/results{% else %}#{% endif %}"
+             title="Results" aria-label="Results"
+             x-ref="i" @mouseenter="go($el)" @focus="go($el)" @click="pick($el)"
+             class="nav-item {% block nav_results %}{% endblock %} group relative z-10 flex items-center gap-2 rounded-full px-3 py-2.5 text-muted transition-colors hover:text-ink sm:px-4">
+            <span class="material-symbols-outlined nav-icon">leaderboard</span>
+            <span class="hidden text-sm sm:inline">Results</span>
+          </a>
+          <span aria-hidden="true" class="mx-1 h-6 w-px shrink-0 bg-hairline"></span>
+          <a href="{% if tslug %}/{{ tslug }}/members{% else %}#{% endif %}"
+             title="Team" aria-label="Team"
+             x-ref="i" @mouseenter="go($el)" @focus="go($el)" @click="pick($el)"
+             class="nav-item {% block nav_team %}{% endblock %} group relative z-10 flex items-center gap-2 rounded-full px-3 py-2.5 text-muted transition-colors hover:text-ink sm:px-4">
+            <span class="material-symbols-outlined nav-icon">group_add</span>
+            <span class="hidden text-sm sm:inline">Team</span>
+          </a>
+          <a href="{% if tslug %}/{{ tslug }}/settings{% else %}#{% endif %}"
+             title="Settings" aria-label="Settings"
+             x-ref="i" @mouseenter="go($el)" @focus="go($el)" @click="pick($el)"
+             class="nav-item {% block nav_settings %}{% endblock %} group relative z-10 flex items-center gap-2 rounded-full px-3 py-2.5 text-muted transition-colors hover:text-ink sm:px-4">
+            <span class="material-symbols-outlined nav-icon">settings</span>
+            <span class="hidden text-sm sm:inline">Settings</span>
+          </a>
+      </div>
+    </nav>
+  </div>
+  {% endwith %}
+{% endblock %}

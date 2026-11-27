@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}No access — Surveyku{% endblock %}
+{% block content %}
+  {% include "_components/error_page.html" with code="403" icon="lock" title="No access" message="You don't have permission to view this page. Ask a workspace admin if you need access." %}
+{% endblock %}

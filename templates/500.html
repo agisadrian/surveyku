@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Something went wrong — Surveyku{% endblock %}
+{% block content %}
+  {% include "_components/error_page.html" with code="500" icon="build_circle" title="Something went wrong" message="An unexpected error occurred on our side. Please try again in a moment." %}
+{% endblock %}

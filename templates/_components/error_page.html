@@ -1,0 +1,20 @@
+{% comment %}
+  error_page.html — shared body for the 403 / 404 / 500 pages.
+  USAGE: {% include "_components/error_page.html" with code="404" icon="travel_explore" title="Page not found" message="..." %}
+  Must stay context-free (the 500 handler renders without a request/context processors).
+{% endcomment %}
+<div class="mx-auto flex max-w-lg flex-col items-center px-4 py-20 text-center">
+  <span class="material-symbols-outlined mb-4 text-5xl text-brand">{{ icon|default:"error" }}</span>
+  <p class="font-display text-sm font-semibold uppercase tracking-widest text-muted">Error {{ code }}</p>
+  <h1 class="mt-2 font-display text-3xl font-bold tracking-tight text-ink">{{ title }}</h1>
+  <p class="mt-3 text-muted">{{ message }}</p>
+  <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+    <a href="/" class="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-hover">
+      <span class="material-symbols-outlined text-[18px]">home</span>Back to home
+    </a>
+    <button type="button" onclick="history.length > 1 ? history.back() : (location.href = '/')"
+            class="inline-flex items-center gap-2 rounded-lg border border-hairline bg-white px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-panel">
+      Go back
+    </button>
+  </div>
+</div>
