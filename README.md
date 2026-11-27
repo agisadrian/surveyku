@@ -57,7 +57,6 @@ It's a self-hosted alternative to proprietary survey SaaS: features that are usu
 ## Features
 
 ### Survey builder
-
 - **16 question types** — open text, single select, multi select, picture choice, rating, NPS, CTA,
   consent, date, file upload\*, matrix, ranking, number, contact info, address, schedule meeting —
   plus **hidden fields** captured from URL query parameters.
@@ -70,7 +69,6 @@ It's a self-hosted alternative to proprietary survey SaaS: features that are usu
   lead qualification, event feedback, and more).
 
 ### Conditional logic
-
 Logic lives on each question and is edited in the builder's **Logic** tab — visually (rule cards
 plus a **flow map**) or as **plain text**, one rule per line:
 
@@ -91,7 +89,6 @@ Q5 answered => End
   lock-step by a shared fixture corpus.
 
 ### Share & collect
-
 - **Link, QR code, `<iframe>` embed, social share links**, and **email**.
 - **Personal links** — mint a unique link per contact (download as CSV), optionally single-use.
 - **Website & app surveys** — an embeddable **JavaScript widget** triggered by your own events,
@@ -100,24 +97,20 @@ Q5 answered => End
 - **Follow-up emails** sent when a response matches a condition.
 
 ### Responses & analytics
-
 - Response **table** and per-response **detail**, with **tags** and **filters**.
 - **Export** to CSV or JSON (PII-masked).
 - Results page with completion funnel, drop-off, NPS/rating summaries, and responses over time.
 
 ### Survey lifecycle
-
 - Draft → Published → Paused → Closed.
 - **Archive** a survey to hide it and stop collecting (data is kept), **restore** it later, or
   **permanently delete** it from the archive — with a typed-name confirmation when it has responses.
 
 ### Contacts & segments
-
 - Typed contact attributes, **CSV import** with de-duplication, and **PII masking**.
 - **Dynamic segments** with a live-preview filter builder.
 
 ### Teams, security & platform
-
 - **Teams & RBAC** — organizations with owner/admin/member roles plus workspace-level teams with
   read/write/manage access; default-deny enforcement throughout.
 - **Multi-tenancy** — schema-per-organization isolation via `django-tenants`, path-based routing
@@ -133,7 +126,7 @@ Q5 answered => End
 Surveyku is young. Things that are **not finished yet**:
 
 - **File upload question** — the field renders, but the upload endpoint isn't wired up, so no file is
-  stored and a _required_ file-upload question can't be completed. Avoid it for now.
+  stored and a *required* file-upload question can't be completed. Avoid it for now.
 - **Integrations** — Google Sheets, Airtable and Notion appear as read-only cards (no connect button).
   Zapier, Make and n8n already work through the generic **Webhooks** integration.
 - **Dashboard language** — the admin UI is English only (survey content can be multi-language).
@@ -274,35 +267,35 @@ Settings are read from environment variables (and an optional `.env` file) via `
 `config/settings/`. A starter `.env.example` is checked in — copy it to `.env`. The app boots with
 safe defaults even if a variable is unset.
 
-| Variable                   | Default                                                      | Description                                                                   |
-| -------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| `DJANGO_SETTINGS_MODULE`   | `config.settings.dev`                                        | Settings module. Use `config.settings.dev` for local dev.                     |
-| `SECRET_KEY`               | `dev-insecure-change-me`                                     | Django secret key. **Set a real one in production.**                          |
-| `DEBUG`                    | `False` (dev settings default `True`)                        | Debug mode. Keep `False` in production.                                       |
-| `ALLOWED_HOSTS`            | empty (dev: `localhost,127.0.0.1,.localhost`)                | Comma-separated allowed hosts. Required in production.                        |
-| `BASE_DOMAIN`              | `localhost`                                                  | Base host that organizations are served under.                                |
-| `DATABASE_URL`             | `postgres://opensurvey:opensurvey@localhost:5432/opensurvey` | PostgreSQL connection (required; no SQLite).                                  |
-| `CELERY_BROKER_URL`        | `redis://localhost:6379/1`                                   | Redis broker for Celery.                                                      |
-| `CELERY_RESULT_BACKEND`    | `redis://localhost:6379/2`                                   | Celery result backend.                                                        |
-| `CELERY_TASK_ALWAYS_EAGER` | `True` (dev)                                                 | Run tasks synchronously (no worker needed) — set `False` in production.       |
-| `PUBLIC_BASE_URL`          | dev: `http://127.0.0.1:8011`                                 | Absolute base URL used in outgoing email links. Set to your real URL.         |
-| `MEDIA_URL` / `MEDIA_ROOT` | `/media/` · `<repo>/media`                                   | Where uploaded media (e.g. profile avatars) is served/stored.                 |
-| `DJANGO_VITE_DEV_MODE`     | `False`                                                      | `True` proxies to the Vite dev server (HMR); `False` uses the built manifest. |
+| Variable | Default | Description |
+|---|---|---|
+| `DJANGO_SETTINGS_MODULE` | `config.settings.dev` | Settings module. Use `config.settings.dev` for local dev. |
+| `SECRET_KEY` | `dev-insecure-change-me` | Django secret key. **Set a real one in production.** |
+| `DEBUG` | `False` (dev settings default `True`) | Debug mode. Keep `False` in production. |
+| `ALLOWED_HOSTS` | empty (dev: `localhost,127.0.0.1,.localhost`) | Comma-separated allowed hosts. Required in production. |
+| `BASE_DOMAIN` | `localhost` | Base host that organizations are served under. |
+| `DATABASE_URL` | `postgres://opensurvey:opensurvey@localhost:5432/opensurvey` | PostgreSQL connection (required; no SQLite). |
+| `CELERY_BROKER_URL` | `redis://localhost:6379/1` | Redis broker for Celery. |
+| `CELERY_RESULT_BACKEND` | `redis://localhost:6379/2` | Celery result backend. |
+| `CELERY_TASK_ALWAYS_EAGER` | `True` (dev) | Run tasks synchronously (no worker needed) — set `False` in production. |
+| `PUBLIC_BASE_URL` | dev: `http://127.0.0.1:8011` | Absolute base URL used in outgoing email links. Set to your real URL. |
+| `MEDIA_URL` / `MEDIA_ROOT` | `/media/` · `<repo>/media` | Where uploaded media (e.g. profile avatars) is served/stored. |
+| `DJANGO_VITE_DEV_MODE` | `False` | `True` proxies to the Vite dev server (HMR); `False` uses the built manifest. |
 
 ### Email (SMTP)
 
 Email is **provider-agnostic** and read from the environment. With no SMTP configured, Surveyku
 uses Django's **console backend** (emails print to stdout — perfect for local dev, zero setup).
 
-| Variable                          | Default                 | Description                                                       |
-| --------------------------------- | ----------------------- | ----------------------------------------------------------------- |
-| `EMAIL_HOST`                      | empty → console backend | SMTP host. Set this to enable real sending.                       |
-| `EMAIL_PORT`                      | `587`                   | SMTP port.                                                        |
-| `EMAIL_HOST_USER`                 | empty                   | SMTP username.                                                    |
-| `EMAIL_HOST_PASSWORD`             | empty                   | SMTP password.                                                    |
-| `EMAIL_USE_TLS` / `EMAIL_USE_SSL` | `True` / `False`        | TLS / SSL.                                                        |
-| `DEFAULT_FROM_EMAIL`              | `no-reply@example.com`  | Default "from" address.                                           |
-| `POSTMARK_SERVER_TOKEN`           | empty                   | Optional convenience: pre-fills Postmark's SMTP host/credentials. |
+| Variable | Default | Description |
+|---|---|---|
+| `EMAIL_HOST` | empty → console backend | SMTP host. Set this to enable real sending. |
+| `EMAIL_PORT` | `587` | SMTP port. |
+| `EMAIL_HOST_USER` | empty | SMTP username. |
+| `EMAIL_HOST_PASSWORD` | empty | SMTP password. |
+| `EMAIL_USE_TLS` / `EMAIL_USE_SSL` | `True` / `False` | TLS / SSL. |
+| `DEFAULT_FROM_EMAIL` | `no-reply@example.com` | Default "from" address. |
+| `POSTMARK_SERVER_TOKEN` | empty | Optional convenience: pre-fills Postmark's SMTP host/credentials. |
 
 > Note: the checked-in `.env.example` predates the SMTP variables above — add them to your `.env`
 > if you need real email. Any standard SMTP provider works; Postmark is not required.
